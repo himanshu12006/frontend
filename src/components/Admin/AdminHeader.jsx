@@ -1,8 +1,9 @@
 // src/components/Admin/AdminHeader.jsx
 import React from 'react';
 import { useLocation, Link } from 'react-router-dom';
-import { Bell, Search, ExternalLink } from 'lucide-react';
+import { Search, ExternalLink } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import NotificationBell from './NotificationBell';
 
 const pageTitles = {
   '/admin': 'Dashboard Overview',
@@ -50,11 +51,8 @@ export default function AdminHeader() {
           <span className="text-xs">Quick search...</span>
         </div>
 
-        {/* Notification bell */}
-        <button className="relative w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:border-[#C5A880]/40 transition-all">
-          <Bell className="w-4 h-4" />
-          <span className="absolute top-2 right-2 w-1.5 h-1.5 bg-[#C5A880] rounded-full" />
-        </button>
+        {/* Notification bell — live with unread badge */}
+        <NotificationBell />
 
         {/* Avatar */}
         <div className="flex items-center gap-2.5 bg-white/5 border border-white/10 rounded-xl px-3 py-1.5">

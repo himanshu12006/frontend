@@ -24,6 +24,27 @@ export default function Auth() {
     e.preventDefault();
     setLoading(true);
     setSuccessMsg('');
+
+    // ── Client-side validation for registration ───────────────────────────────
+    if (authMode === 'register') {
+      // Email format check
+      const emailVal = formData.email ? formData.email.trim() : '';
+      const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+      if (!emailRegex.test(emailVal)) {
+        setError('Please enter a valid email address.');
+        setLoading(false);
+        return;
+      }
+
+      // Password strength check
+      const passRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+      if (!passRegex.test(formData.password)) {
+        setError('Password must contain at least 8 characters, including an uppercase letter, lowercase letter, and number.');
+        setLoading(false);
+        return;
+      }
+    }
+
     try {
       if (authMode === 'login') {
         await login(formData.email, formData.password);
@@ -217,6 +238,11 @@ export default function Auth() {
                     />
                     <Lock className="w-4 h-4 text-brand-charcoal-light/40 absolute left-3" />
                   </div>
+                  {authMode === 'register' && (
+                    <p className="text-[10px] text-brand-charcoal-light/55 font-light mt-1.5 leading-relaxed">
+                      Must be 8+ characters with at least one uppercase letter, one lowercase letter, and one number.
+                    </p>
+                  )}
                 </div>
               )}
 

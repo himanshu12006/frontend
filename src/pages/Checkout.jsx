@@ -37,7 +37,13 @@ export default function Checkout() {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setShippingAddress((prev) => ({ ...prev, [name]: value }));
+    if (name === 'phone') {
+      // Allow digits only, max 10 characters (Indian mobile number length)
+      const cleaned = value.replace(/\D/g, '').slice(0, 10);
+      setShippingAddress((prev) => ({ ...prev, [name]: cleaned }));
+    } else {
+      setShippingAddress((prev) => ({ ...prev, [name]: value }));
+    }
   };
 
   const handlePayment = async (e) => {
@@ -47,6 +53,13 @@ export default function Checkout() {
     // Basic Validation
     if (!shippingAddress.fullName || !shippingAddress.phone || !shippingAddress.address || !shippingAddress.city || !shippingAddress.state || !shippingAddress.pincode) {
       setError('Please fill in all shipping details.');
+      return;
+    }
+
+    // Phone number validation — 10 digits, must start with 6, 7, 8, or 9
+    const phoneRegex = /^[6789]\d{9}$/;
+    if (!phoneRegex.test(shippingAddress.phone)) {
+      setError('Please enter a valid 10-digit mobile number starting with 6, 7, 8, or 9.');
       return;
     }
 
@@ -178,9 +191,12 @@ export default function Checkout() {
                   name="phone"
                   value={shippingAddress.phone}
                   onChange={handleInputChange}
+                  inputMode="numeric"
+                  maxLength={10}
                   className="w-full bg-white border border-brand-beige rounded-sm px-4 py-2.5 text-sm text-brand-charcoal focus:border-brand-gold outline-none transition-colors"
-                  placeholder="10-digit mobile number"
+                  placeholder="e.g. 9876543210"
                 />
+                <p className="text-[10px] text-brand-charcoal/40 font-light mt-1">10 digits starting with 6, 7, 8, or 9</p>
               </div>
             </div>
 
