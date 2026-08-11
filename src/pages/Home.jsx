@@ -9,7 +9,8 @@ import API from '../api/axiosInstance';
 
 export default function Home() {
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [productsList, setProductsList] = useState(products); // Fallback to mock products
+  const [productsList, setProductsList] = useState([]); // Start empty — no demo flash
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   // Load real products from database
@@ -18,11 +19,18 @@ export default function Home() {
       try {
         const { data } = await API.get('/products');
         if (data && data.success && data.data && data.data.length > 0) {
-          // If we have database products, prioritize them!
+          // Backend has real products — use them exclusively
           setProductsList(data.data);
+        } else if (data && data.success) {
+          // Backend returned 0 products — use demo as fallback
+          setProductsList(products);
         }
       } catch (err) {
-        console.error("Failed to load products from database, using mock fallback", err);
+        // Network/API error — still show demo products so page isn't blank
+        console.error('Failed to load products from database, using mock fallback', err);
+        setProductsList(products);
+      } finally {
+        setLoading(false);
       }
     };
     fetchRealProducts();
@@ -166,13 +174,25 @@ export default function Home() {
               </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {newArrivals.map((product) => (
-                <ProductCard 
-                  key={product.id} 
-                  product={product} 
-                  onQuickView={(p) => setSelectedProduct(p)} 
-                />
-              ))}
+              {loading ? (
+                [...Array(4)].map((_, i) => (
+                  <div key={i} className="bg-brand-cream border border-brand-beige rounded-sm animate-pulse">
+                    <div className="h-64 bg-brand-beige/40" />
+                    <div className="p-4 space-y-2">
+                      <div className="h-3 bg-brand-beige/60 rounded w-3/4" />
+                      <div className="h-3 bg-brand-beige/40 rounded w-1/2" />
+                    </div>
+                  </div>
+                ))
+              ) : (
+                newArrivals.map((product) => (
+                  <ProductCard 
+                    key={product._id || product.id} 
+                    product={product} 
+                    onQuickView={(p) => setSelectedProduct(p)} 
+                  />
+                ))
+              )}
             </div>
           </div>
 
@@ -185,13 +205,25 @@ export default function Home() {
               </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {bestSellers.map((product) => (
-                <ProductCard 
-                  key={product.id} 
-                  product={product} 
-                  onQuickView={(p) => setSelectedProduct(p)} 
-                />
-              ))}
+              {loading ? (
+                [...Array(4)].map((_, i) => (
+                  <div key={i} className="bg-brand-cream border border-brand-beige rounded-sm animate-pulse">
+                    <div className="h-64 bg-brand-beige/40" />
+                    <div className="p-4 space-y-2">
+                      <div className="h-3 bg-brand-beige/60 rounded w-3/4" />
+                      <div className="h-3 bg-brand-beige/40 rounded w-1/2" />
+                    </div>
+                  </div>
+                ))
+              ) : (
+                bestSellers.map((product) => (
+                  <ProductCard 
+                    key={product._id || product.id} 
+                    product={product} 
+                    onQuickView={(p) => setSelectedProduct(p)} 
+                  />
+                ))
+              )}
             </div>
           </div>
         </div>
@@ -213,13 +245,25 @@ export default function Home() {
               </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {menProducts.map((product) => (
-                <ProductCard 
-                  key={product.id} 
-                  product={product} 
-                  onQuickView={(p) => setSelectedProduct(p)} 
-                />
-              ))}
+              {loading ? (
+                [...Array(4)].map((_, i) => (
+                  <div key={i} className="bg-brand-cream border border-brand-beige rounded-sm animate-pulse">
+                    <div className="h-64 bg-brand-beige/40" />
+                    <div className="p-4 space-y-2">
+                      <div className="h-3 bg-brand-beige/60 rounded w-3/4" />
+                      <div className="h-3 bg-brand-beige/40 rounded w-1/2" />
+                    </div>
+                  </div>
+                ))
+              ) : (
+                menProducts.map((product) => (
+                  <ProductCard 
+                    key={product._id || product.id} 
+                    product={product} 
+                    onQuickView={(p) => setSelectedProduct(p)} 
+                  />
+                ))
+              )}
             </div>
           </div>
 
@@ -235,13 +279,25 @@ export default function Home() {
               </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {womenProducts.map((product) => (
-                <ProductCard 
-                  key={product.id} 
-                  product={product} 
-                  onQuickView={(p) => setSelectedProduct(p)} 
-                />
-              ))}
+              {loading ? (
+                [...Array(4)].map((_, i) => (
+                  <div key={i} className="bg-brand-cream border border-brand-beige rounded-sm animate-pulse">
+                    <div className="h-64 bg-brand-beige/40" />
+                    <div className="p-4 space-y-2">
+                      <div className="h-3 bg-brand-beige/60 rounded w-3/4" />
+                      <div className="h-3 bg-brand-beige/40 rounded w-1/2" />
+                    </div>
+                  </div>
+                ))
+              ) : (
+                womenProducts.map((product) => (
+                  <ProductCard 
+                    key={product._id || product.id} 
+                    product={product} 
+                    onQuickView={(p) => setSelectedProduct(p)} 
+                  />
+                ))
+              )}
             </div>
           </div>
 
@@ -257,13 +313,25 @@ export default function Home() {
               </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {ethnicProducts.map((product) => (
-                <ProductCard 
-                  key={product.id} 
-                  product={product} 
-                  onQuickView={(p) => setSelectedProduct(p)} 
-                />
-              ))}
+              {loading ? (
+                [...Array(4)].map((_, i) => (
+                  <div key={i} className="bg-brand-cream border border-brand-beige rounded-sm animate-pulse">
+                    <div className="h-64 bg-brand-beige/40" />
+                    <div className="p-4 space-y-2">
+                      <div className="h-3 bg-brand-beige/60 rounded w-3/4" />
+                      <div className="h-3 bg-brand-beige/40 rounded w-1/2" />
+                    </div>
+                  </div>
+                ))
+              ) : (
+                ethnicProducts.map((product) => (
+                  <ProductCard 
+                    key={product._id || product.id} 
+                    product={product} 
+                    onQuickView={(p) => setSelectedProduct(p)} 
+                  />
+                ))
+              )}
             </div>
           </div>
 
@@ -279,13 +347,25 @@ export default function Home() {
               </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {kidsProducts.map((product) => (
-                <ProductCard 
-                  key={product.id} 
-                  product={product} 
-                  onQuickView={(p) => setSelectedProduct(p)} 
-                />
-              ))}
+              {loading ? (
+                [...Array(4)].map((_, i) => (
+                  <div key={i} className="bg-brand-cream border border-brand-beige rounded-sm animate-pulse">
+                    <div className="h-64 bg-brand-beige/40" />
+                    <div className="p-4 space-y-2">
+                      <div className="h-3 bg-brand-beige/60 rounded w-3/4" />
+                      <div className="h-3 bg-brand-beige/40 rounded w-1/2" />
+                    </div>
+                  </div>
+                ))
+              ) : (
+                kidsProducts.map((product) => (
+                  <ProductCard 
+                    key={product._id || product.id} 
+                    product={product} 
+                    onQuickView={(p) => setSelectedProduct(p)} 
+                  />
+                ))
+              )}
             </div>
           </div>
 

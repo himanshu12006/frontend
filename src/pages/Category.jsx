@@ -12,10 +12,11 @@ export default function Category() {
   const navigate = useNavigate();
   const { wishlist } = useWishlist();
 
-  const [productsList, setProductsList] = useState(products); // Fallback to mock products
+  const [productsList, setProductsList] = useState([]); // Start empty — no demo flash
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [sortBy, setSortBy] = useState('default');
   const [loading, setLoading] = useState(true);
+  const [apiResolved, setApiResolved] = useState(false); // true once fetch is done
 
   // Extract query parameters from URL
   const queryParams = useMemo(() => {
@@ -54,12 +55,20 @@ export default function Category() {
       try {
         const { data } = await API.get('/products');
         if (data && data.success && data.data && data.data.length > 0) {
+          // Backend has real products — use them exclusively
           setProductsList(data.data);
+        } else if (data && data.success) {
+          // Backend responded successfully but has 0 products — fall back to demo
+          setProductsList(products);
         }
+        // If data.success is false or response is malformed, keep empty list (error state)
       } catch (err) {
-        // Backend not running or no products yet — silently fall back to mock data
+        // Network/API error — keep empty list, do NOT show demo products as if they are real
         console.warn('Could not load products from API. Using mock fallback.', err?.message);
+        // On error, still show demo products so the page isn't blank
+        setProductsList(products);
       } finally {
+        setApiResolved(true);
         setLoading(false);
       }
     };
@@ -170,7 +179,11 @@ export default function Category() {
               : `${selectedCategory} Collection`}
         </h1>
         <p className="text-xs sm:text-sm font-light text-brand-charcoal-light/70 mt-1.5">
-          Showing {filteredProducts.length} high-quality apparel designs
+          {loading ? (
+            <span className="inline-block w-32 h-4 bg-brand-beige/40 animate-pulse rounded-xs" />
+          ) : (
+            `Showing ${filteredProducts.length} high-quality apparel designs`
+          )}
         </p>
       </div>
 
@@ -210,9 +223,13 @@ export default function Category() {
                 >
                   <span>{cat === 'All' ? 'All Collections' : cat}</span>
                   <span className="text-[10px] text-brand-charcoal-light/50">
-                    ({cat === 'All'
-                      ? productsList.length
-                      : productsList.filter((p) => p.category === cat).length})
+                    {loading ? (
+                      <span className="inline-block w-4 h-3 bg-brand-beige/50 animate-pulse rounded-xs" />
+                    ) : (
+                      `(${cat === 'All'
+                        ? productsList.length
+                        : productsList.filter((p) => p.category === cat).length})`
+                    )}
                   </span>
                 </button>
               ))}
@@ -238,15 +255,19 @@ export default function Category() {
                     {tg.label}
                   </span>
                   <span className="text-[10px] text-brand-charcoal-light/50">
-                    ({tg.value === 'All'
-                      ? productsList.length
-                      : tg.value === 'New'
-                        ? productsList.filter((p) => p.isNew).length
-                        : tg.value === 'Bestseller'
-                          ? productsList.filter((p) => p.isBestSeller).length
-                          : tg.value === 'Trending'
-                            ? productsList.filter((p) => p.isTrending).length
-                            : wishlist.length})
+                    {loading ? (
+                      <span className="inline-block w-4 h-3 bg-brand-beige/50 animate-pulse rounded-xs" />
+                    ) : (
+                      `(${tg.value === 'All'
+                        ? productsList.length
+                        : tg.value === 'New'
+                          ? productsList.filter((p) => p.isNew).length
+                          : tg.value === 'Bestseller'
+                            ? productsList.filter((p) => p.isBestSeller).length
+                            : tg.value === 'Trending'
+                              ? productsList.filter((p) => p.isTrending).length
+                              : wishlist.length})`
+                    )}
                   </span>
                 </button>
               ))}
