@@ -25,6 +25,9 @@ import AdminUsers from './pages/Admin/AdminUsers';
 import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
 import { WishlistProvider } from './context/WishlistContext';
+import { ToastContext } from './context/ToastContext';
+import { useToast } from './hooks/useToast';
+import ToastContainer from './components/Admin/ToastContainer';
 
 // Scroll to top on route change helper
 function ScrollToTop() {
@@ -80,16 +83,27 @@ function AppContent() {
   );
 }
 
+function AppToastContainer({ toasts, removeToast }) {
+  const location = useLocation();
+  if (location.pathname.startsWith('/admin')) return null;
+  return <ToastContainer toasts={toasts} removeToast={removeToast} />;
+}
+
 export default function App() {
+  const { toasts, addToast, removeToast } = useToast();
+
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <CartProvider>
-          <WishlistProvider>
-            <AppContent />
-          </WishlistProvider>
-        </CartProvider>
-      </AuthProvider>
+      <ToastContext.Provider value={{ addToast }}>
+        <AuthProvider>
+          <CartProvider>
+            <WishlistProvider>
+              <AppContent />
+            </WishlistProvider>
+          </CartProvider>
+        </AuthProvider>
+        <AppToastContainer toasts={toasts} removeToast={removeToast} />
+      </ToastContext.Provider>
     </BrowserRouter>
   );
 }
