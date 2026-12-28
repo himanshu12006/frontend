@@ -10,7 +10,7 @@ import API from '../api/axiosInstance';
 export default function Category() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { wishlist } = useWishlist();
+  const { wishlist, isWishlisted } = useWishlist();
 
   const [productsList, setProductsList] = useState([]); // Start empty — no demo flash
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -141,8 +141,8 @@ export default function Category() {
     } else if (selectedTag === 'Trending') {
       result = result.filter((p) => p.isTrending);
     } else if (selectedTag === 'Wishlist') {
-      // Support both _id (DB) and id (mock)
-      result = result.filter((p) => wishlist.some((w) => w._id === p._id || w.id === p.id));
+      // Support both _id (DB) and id (mock) safely without matching undefined === undefined
+      result = result.filter((p) => isWishlisted(p._id ?? p.id));
     }
 
     // Sorting
@@ -155,7 +155,7 @@ export default function Category() {
     }
 
     return result;
-  }, [selectedCategory, selectedTag, searchTerm, sortBy, wishlist, productsList]);
+  }, [selectedCategory, selectedTag, searchTerm, sortBy, isWishlisted, productsList]);
 
   const categories = ['All', 'Men', 'Women', 'Kids', 'Ethnic Wear'];
   const tags = [
